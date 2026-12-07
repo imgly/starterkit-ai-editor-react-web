@@ -159,7 +159,7 @@ export class AiPhotoEditConfig implements EditorPlugin {
     // or gradient fill, for example) disables the button.
     // ------------------------------------------------------------------
     cesdk.ui.registerComponent(DOCK_COMPONENT_ID, ({ builder }) => {
-      const isPanelOpen = cesdk.ui.isPanelOpen(PANEL_ID);
+      const isPanelOpen = cesdk.panels.getState(PANEL_ID).status !== 'closed';
       const noImage = getCurrentPageImageUri(cesdk) == null;
 
       builder.Button(DOCK_BUTTON_ID, {
@@ -170,9 +170,9 @@ export class AiPhotoEditConfig implements EditorPlugin {
         isSelected: isPanelOpen,
         onClick: () => {
           if (isPanelOpen) {
-            cesdk.ui.closePanel(PANEL_ID);
+            cesdk.panels.close(PANEL_ID);
           } else {
-            cesdk.ui.openPanel(PANEL_ID);
+            cesdk.panels.open(PANEL_ID);
           }
         }
       });
@@ -306,6 +306,7 @@ export function applyToPhotoMiddleware(
     if (page == null) return next(input, options);
 
     const fill = cesdk.engine.block.getFill(page);
+    if (fill == null) return next(input, options);
 
     cesdk.engine.block.setState(page, { type: 'Pending', progress: 0 });
     try {
@@ -361,6 +362,7 @@ export function getCurrentPageImageUri(
     const page = cesdk.engine.scene.getCurrentPage();
     if (page == null) return undefined;
     const fill = cesdk.engine.block.getFill(page);
+    if (fill == null) return undefined;
 
     const sourceSet = cesdk.engine.block.getSourceSet(
       fill,

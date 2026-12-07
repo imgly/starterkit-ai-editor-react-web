@@ -60,7 +60,7 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
     const page = engine.scene.getCurrentPage();
     if (page == null || !engine.block.supportsFill(page)) return true;
     const fill = engine.block.getFill(page);
-    if (!engine.block.isValid(fill)) return true;
+    if (fill == null || !engine.block.isValid(fill)) return true;
     const fillType = engine.block.getType(fill);
     return (
       fillType !== '//ly.img.ubq/fill/image' &&
@@ -84,9 +84,16 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
         if (isCropMode) {
           cesdk.engine.editor.setEditMode('Transform');
         } else {
-          cesdk.ui.closePanel('*');
+          cesdk.panels.close('*');
           cesdk.engine.block.select(page);
           cesdk.engine.editor.setEditMode('Crop');
+          // Open the crop panel in the same click, so the side doesn't start to close first.
+          if (
+            cesdk.features.evaluate('ly.img.crop', { blockId: page }).open ===
+            'auto'
+          ) {
+            cesdk.panels.open('ly.img.panel.crop');
+          }
         }
       }
     });
@@ -95,8 +102,8 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
   cesdk.ui.registerComponent(
     'ly.img.adjustment.dock',
     ({ builder: { Button } }) => {
-      const panelId = '//ly.img.panel/inspector/adjustments';
-      const isOpen = cesdk.ui.isPanelOpen(panelId);
+      const panelId = 'ly.img.panel.adjustments';
+      const isOpen = cesdk.panels.getState(panelId).status !== 'closed';
       const noImage = pageHasNoImage();
       Button('adjustment-button', {
         label: 'ly.img.adjustment.dock.label',
@@ -106,15 +113,15 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
         isSelected: isOpen,
         onClick: () => {
           if (isOpen) {
-            cesdk.ui.closePanel(panelId);
+            cesdk.panels.close(panelId);
             return;
           }
           const page = cesdk.engine.scene.getCurrentPage();
           if (page == null) return;
-          cesdk.ui.closePanel('*');
+          cesdk.panels.close('*');
           cesdk.engine.editor.setEditMode('Transform');
           cesdk.engine.block.select(page);
-          cesdk.ui.openPanel(panelId, { floating: true });
+          cesdk.panels.open(panelId);
         }
       });
     }
@@ -123,8 +130,8 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
   cesdk.ui.registerComponent(
     'ly.img.filter.dock',
     ({ builder: { Button } }) => {
-      const panelId = '//ly.img.panel/inspector/filters';
-      const isOpen = cesdk.ui.isPanelOpen(panelId);
+      const panelId = 'ly.img.panel.filters';
+      const isOpen = cesdk.panels.getState(panelId).status !== 'closed';
       const noImage = pageHasNoImage();
       Button('filter-button', {
         label: 'ly.img.filter.dock.label',
@@ -134,15 +141,15 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
         isSelected: isOpen,
         onClick: () => {
           if (isOpen) {
-            cesdk.ui.closePanel(panelId);
+            cesdk.panels.close(panelId);
             return;
           }
           const page = cesdk.engine.scene.getCurrentPage();
           if (page == null) return;
-          cesdk.ui.closePanel('*');
+          cesdk.panels.close('*');
           cesdk.engine.editor.setEditMode('Transform');
           cesdk.engine.block.select(page);
-          cesdk.ui.openPanel(panelId, { floating: true });
+          cesdk.panels.open(panelId);
         }
       });
     }
@@ -151,8 +158,8 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
   cesdk.ui.registerComponent(
     'ly.img.effects.dock',
     ({ builder: { Button } }) => {
-      const panelId = '//ly.img.panel/inspector/effects';
-      const isOpen = cesdk.ui.isPanelOpen(panelId);
+      const panelId = 'ly.img.panel.effects';
+      const isOpen = cesdk.panels.getState(panelId).status !== 'closed';
       const noImage = pageHasNoImage();
       Button('effects-button', {
         label: 'ly.img.effects.dock.label',
@@ -162,15 +169,15 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
         isSelected: isOpen,
         onClick: () => {
           if (isOpen) {
-            cesdk.ui.closePanel(panelId);
+            cesdk.panels.close(panelId);
             return;
           }
           const page = cesdk.engine.scene.getCurrentPage();
           if (page == null) return;
-          cesdk.ui.closePanel('*');
+          cesdk.panels.close('*');
           cesdk.engine.editor.setEditMode('Transform');
           cesdk.engine.block.select(page);
-          cesdk.ui.openPanel(panelId, { floating: true });
+          cesdk.panels.open(panelId);
         }
       });
     }
