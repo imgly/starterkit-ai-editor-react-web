@@ -108,6 +108,10 @@ export function setupDock(cesdk: CreativeEditorSDK): void {
       entries: ['ly.img.audio', 'ly.img.audio.upload']
     },
     {
+      id: 'ly.img.voiceover.dock',
+      key: 'ly.img.voiceover'
+    },
+    {
       id: 'ly.img.assetLibrary.dock',
       key: 'ly.img.text',
       icon: '@imgly/Text',

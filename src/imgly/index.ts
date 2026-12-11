@@ -29,6 +29,7 @@ import {
   StickerAssetSource,
   TextAssetSource,
   TextComponentAssetSource,
+  TransitionsAssetSource,
   TypefaceAssetSource,
   UploadAssetSources,
   VectorShapeAssetSource
@@ -196,6 +197,7 @@ export async function initAiVideoEditor(
   await Promise.all([
     cesdk.addPlugin(new ImageColorsAssetSource()),
     cesdk.addPlugin(new ColorPaletteAssetSource()),
+    cesdk.addPlugin(new TransitionsAssetSource()),
     cesdk.addPlugin(new TypefaceAssetSource()),
     cesdk.addPlugin(new TextAssetSource()),
     cesdk.addPlugin(new TextComponentAssetSource()),
